@@ -25,6 +25,7 @@ import { AggregationControl, Calculation, Composition, SummaryValue, summaryNumb
 import { COVERAGE_STOPS, displayGrid, loadAggregationStats, needsStats, parseSummaryMethod, summaryDefinition, type AggregationStats, type SummaryMethod } from '../../data/riskAggregation'
 import { ACRE_MUNICIPALITY_SEATS } from '../../data/acreMunicipalities'
 import { addMunicipalBoundaryLayer, setMunicipalBoundaryVisibility } from '../../data/municipalBoundaries'
+import { addReferenceOverlays, setReferenceOverlayVisibility, type ReferenceOverlays } from '../../data/referenceOverlays'
 
 const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] }
 const decimal = (value: number, digits = 1) =>
@@ -48,6 +49,7 @@ function RiskMap({
   onHighlightClassChange,
   focusPoint,
   showMunicipalBoundaries,
+  referenceOverlays,
   method,
   stats,
   onNativeChange,
@@ -62,6 +64,7 @@ function RiskMap({
   onHighlightClassChange: (id: string | null) => void
   focusPoint: [number, number] | null
   showMunicipalBoundaries: boolean
+  referenceOverlays: ReferenceOverlays
   method: SummaryMethod
   stats: AggregationStats | null
   onNativeChange: (native: boolean) => void
@@ -85,6 +88,8 @@ function RiskMap({
   showScarsRef.current = showScars
   highlightRef.current = highlightClass
   boundariesRef.current = showMunicipalBoundaries
+  const overlaysRef = useRef(referenceOverlays)
+  overlaysRef.current = referenceOverlays
   const [mapReady, setMapReady] = useState(false)
   const [copyState, setCopyState] = useState('')
   const [zoom, setZoom] = useState(5)
@@ -281,6 +286,7 @@ function RiskMap({
         }
       // Traçados municipais sobre as cores do risco, abaixo dos rótulos do mapa-base.
       addMunicipalBoundaryLayer(map, boundariesRef.current, labelLayerId)
+      addReferenceOverlays(map, overlaysRef.current, labelLayerId)
       map.addLayer({
         id: 'risk-v6-outline',
         type: 'line',
@@ -423,6 +429,9 @@ function RiskMap({
   useEffect(() => {
     setMunicipalBoundaryVisibility(mapRef.current, showMunicipalBoundaries)
   }, [showMunicipalBoundaries])
+  useEffect(() => {
+    setReferenceOverlayVisibility(mapRef.current, referenceOverlays)
+  }, [referenceOverlays])
   useEffect(() => {
     const map = mapRef.current
     if (!map || !focusPoint || !mapReady) return
@@ -730,11 +739,15 @@ export function RiskV6({
   onYearChange,
   showMunicipalBoundaries,
   onMunicipalBoundariesChange,
+  referenceOverlays,
+  onReferenceOverlaysChange,
 }: {
   year: 2025 | 2026
   onYearChange: (year: 2025 | 2026) => void
   showMunicipalBoundaries: boolean
   onMunicipalBoundariesChange: (next: boolean) => void
+  referenceOverlays: ReferenceOverlays
+  onReferenceOverlaysChange: (next: ReferenceOverlays) => void
 }) {
   const cache = useRef(new Map<number, RiskV6Product>())
   const statsCache = useRef(new Map<number, AggregationStats>())
@@ -914,7 +927,7 @@ export function RiskV6({
             <small>Modelo sem clima · entrega v6</small>
           </section>
           <section className="control-group risk-scar-control">
-            <span className="control-label">Camada histórica</span>
+            <span className="control-label">Camadas adicionais</span>
             <label>
               <input
                 type="checkbox"
@@ -932,6 +945,11 @@ export function RiskV6({
               />
               Divisas municipais
             </label>
+            {(['rivers', 'roads'] as const).map((kind) => <label className="risk-boundaries-toggle" key={kind}>
+              <input type="checkbox" checked={referenceOverlays[kind]} onChange={(event) => onReferenceOverlaysChange({ ...referenceOverlays, [kind]: event.target.checked })} />
+              {kind === 'rivers' ? 'Rios' : 'Estradas'}
+            </label>)}
+            <small>Referência cartográfica: OpenStreetMap / OpenFreeMap.</small>
             {scarError && (
               <div className="overlay-error" role="alert">
                 Não foi possível carregar as áreas queimadas.{' '}
@@ -1021,6 +1039,7 @@ export function RiskV6({
             focusPoint={focusPoint}
 
             showMunicipalBoundaries={showMunicipalBoundaries}
+            referenceOverlays={referenceOverlays}
             method={effectiveMethod}
             stats={activeStats}
             onNativeChange={setNative}

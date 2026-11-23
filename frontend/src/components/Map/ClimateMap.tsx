@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { addMunicipalBoundaryLayer, setMunicipalBoundaryVisibility } from '../../data/municipalBoundaries'
+import { addReferenceOverlays, setReferenceOverlayVisibility, type ReferenceOverlays } from '../../data/referenceOverlays'
 import { Map as MapLibreMap, NavigationControl, Popup, type GeoJSONSource, type MapLayerMouseEvent } from 'maplibre-gl'
 import type { ClimateProduct, ClimateVariable } from '../../types/climate'
 
@@ -11,6 +12,7 @@ interface ClimateMapProps {
   selectedCellId: string | null
   onCellSelect: (id: string) => void
   showMunicipalBoundaries: boolean
+  referenceOverlays: ReferenceOverlays
 }
 
 const GRID_SOURCE = 'climate-grid'
@@ -30,12 +32,14 @@ const COLORS = {
     -1, '#9ca3af', 0, '#f7f4e7', 1, '#c4e4ef', 10, '#69aed7', 30, '#3164a6', 60, '#422b7a', 170, '#261b59'],
 } as const
 
-export function ClimateMap({ product, variable, date, showScars, selectedCellId, onCellSelect, showMunicipalBoundaries }: ClimateMapProps) {
+export function ClimateMap({ product, variable, date, showScars, selectedCellId, onCellSelect, showMunicipalBoundaries, referenceOverlays }: ClimateMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<MapLibreMap | null>(null)
   const popupRef = useRef<Popup | null>(null)
   const boundariesRef = useRef(showMunicipalBoundaries)
   boundariesRef.current = showMunicipalBoundaries
+  const overlaysRef = useRef(referenceOverlays)
+  overlaysRef.current = referenceOverlays
   const currentRef = useRef({ date, variable, onCellSelect, product, showScars, selectedCellId })
   currentRef.current = { date, variable, onCellSelect, product, showScars, selectedCellId }
 
@@ -100,6 +104,7 @@ export function ClimateMap({ product, variable, date, showScars, selectedCellId,
       // Mantém os limites municipais visíveis acima do clima, sem alterar seus valores.
       // A seleção e o limite estadual continuam destacáveis.
       addMunicipalBoundaryLayer(map, boundariesRef.current)
+      addReferenceOverlays(map, overlaysRef.current)
       map.moveLayer(SELECTED_LINE)
       map.moveLayer('climate-boundary-line')
 
@@ -167,6 +172,10 @@ export function ClimateMap({ product, variable, date, showScars, selectedCellId,
   useEffect(() => {
     setMunicipalBoundaryVisibility(mapRef.current, showMunicipalBoundaries)
   }, [showMunicipalBoundaries])
+
+  useEffect(() => {
+    setReferenceOverlayVisibility(mapRef.current, referenceOverlays)
+  }, [referenceOverlays])
 
   useEffect(() => {
     const map = mapRef.current

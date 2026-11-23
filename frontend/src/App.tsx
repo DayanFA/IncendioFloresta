@@ -6,6 +6,7 @@ import { TimeSlider } from './components/Timeline/TimeSlider'
 import { RiskV6 } from './components/RiskV6/RiskV6'
 import { loadClimateProduct } from './data/climate'
 import type { ClimateProduct, ClimateVariable } from './types/climate'
+import type { ReferenceOverlays } from './data/referenceOverlays'
 
 function formatPtDate(value: string) {
   return value.split('-').reverse().join('/')
@@ -13,6 +14,7 @@ function formatPtDate(value: string) {
 
 export default function App() {
   const [showMunicipalBoundaries, setShowMunicipalBoundaries] = useState(true)
+  const [referenceOverlays, setReferenceOverlays] = useState<ReferenceOverlays>({ rivers: false, roads: false })
   const [riskYear, setRiskYear] = useState<2025 | 2026>(() =>
     new URLSearchParams(window.location.search).get('year') === '2025' ? 2025 : 2026
   )
@@ -95,6 +97,8 @@ export default function App() {
           onYearChange={setRiskYear}
           showMunicipalBoundaries={showMunicipalBoundaries}
           onMunicipalBoundariesChange={setShowMunicipalBoundaries}
+          referenceOverlays={referenceOverlays}
+          onReferenceOverlaysChange={setReferenceOverlays}
         />
       </div>
       {section === 'climate' && (
@@ -138,7 +142,7 @@ export default function App() {
               </small>
             </section>
             <section className="control-group climate-boundaries-control">
-              <span className="control-label">Limites do mapa</span>
+              <span className="control-label">Referências do mapa</span>
               <label>
                 <input
                   type="checkbox"
@@ -147,6 +151,11 @@ export default function App() {
                 />{' '}
                 Divisas municipais
               </label>
+              {(['rivers', 'roads'] as const).map((kind) => <label key={kind}>
+                <input type="checkbox" checked={referenceOverlays[kind]} onChange={(event) => setReferenceOverlays((current) => ({ ...current, [kind]: event.target.checked }))} />{' '}
+                {kind === 'rivers' ? 'Rios' : 'Estradas'}
+              </label>)}
+              <small>Referência cartográfica: OpenStreetMap / OpenFreeMap.</small>
             </section>
           </div>
           {climate ? (
@@ -165,6 +174,7 @@ export default function App() {
                   selectedCellId={selectedClimateCell}
                   onCellSelect={setSelectedClimateCell}
                   showMunicipalBoundaries={showMunicipalBoundaries}
+                  referenceOverlays={referenceOverlays}
                 />
                 <ClimateDetails
                   product={climate}
