@@ -39,3 +39,6 @@ Thumbs.db
 .vscode/
 *.swp
 *.swo
+
+# Rasters web recortados do Parque Zoobotânico.
+!produtos/pz/v1/*/*/sectors/*.tif

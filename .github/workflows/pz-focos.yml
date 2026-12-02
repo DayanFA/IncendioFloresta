@@ -1,0 +1,56 @@
+name: Atualizar focos do Parque Zoobotânico
+
+on:
+  schedule:
+    - cron: '17 12 * * *' # 07:17 em Rio Branco
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pz-focos-main
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            incendio/pz/atualizar_focos.py
+            incendio/produtos/pz/v1/boundary.geojson
+            incendio/produtos/pz/v1/hotspots.geojson
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'shapely>=2.1,<3'
+      - run: python incendio/pz/atualizar_focos.py
+      - name: Publicar dados atualizados
+        id: publish
+        run: |
+          product=incendio/produtos/pz/v1/hotspots.geojson
+          git add -- "$product"
+          if git diff --cached --quiet -- "$product"; then
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'data(pz): atualiza focos de calor do INPE'
+          git push origin HEAD:refs/heads/main
+          echo 'changed=true' >> "$GITHUB_OUTPUT"
+      # Configure somente se a integração Git da Vercel não disparar pelo commit do bot.
+      - name: Acionar deploy de produção quando configurado
+        if: steps.publish.outputs.changed == 'true' && vars.PZ_USE_VERCEL_DEPLOY_HOOK == 'true'
+        env:
+          DEPLOY_HOOK: ${{ secrets.PZ_VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [[ -z "$DEPLOY_HOOK" ]]; then
+            echo 'PZ_VERCEL_DEPLOY_HOOK não configurado.' >&2
+            exit 1
+          fi
+          curl --fail --silent --show-error --max-time 30 --retry 2 -X POST "$DEPLOY_HOOK" >/dev/null

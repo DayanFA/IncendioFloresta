@@ -66,3 +66,12 @@ incendio/produtos/risco/v4/.2026-staging/
 /incendio/produtos/risco/v1/
 /incendio/produtos/risco/v2/
 /incendio/produtos/suscetibilidade/
+
+# Parque Zoobotânico: insumos auxiliares e cópias geradas.
+/Limites_PZ/*
+!/Limites_PZ/Limites.shp
+!/Limites_PZ/Limites.shx
+!/Limites_PZ/Limites.dbf
+!/Limites_PZ/Limites.prj
+/frontend/public/data/pz/
+/incendio/resultados/pz/
