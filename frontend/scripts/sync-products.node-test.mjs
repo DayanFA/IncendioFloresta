@@ -50,6 +50,26 @@ async function fixture(t, { sectors = false } = {}) {
   await mkdir(path.join(root, 'incendio/produtos/clima/v1/2025'), {
     recursive: true,
   })
+  const pz = path.join(root, 'incendio/produtos/pz/v1')
+  await mkdir(pz, { recursive: true })
+  const boundary = '{"type":"FeatureCollection","features":[]}'
+  await writeFile(path.join(pz, 'boundary.geojson'), boundary)
+  await writeFile(path.join(pz, 'manifest.json'), JSON.stringify({ schema_version: '1.0', buffer_m: 2000 }))
+  await writeFile(path.join(pz, 'hotspots.geojson'), JSON.stringify({
+    type: 'FeatureCollection', schema_version: '1.0',
+    boundary_sha256: createHash('sha256').update(boundary).digest('hex'),
+  }))
+  for (const year of [2025, 2026]) {
+    for (const scope of ['park', 'study']) {
+      const dir = path.join(pz, String(year), scope)
+      await mkdir(path.join(dir, 'sectors'), { recursive: true })
+      await writeFile(path.join(dir, 'index.json'), JSON.stringify({
+        schema_version: '6.0', year,
+        sectors: [{ id: 'AC-V6-R000C000', url: 'sectors/AC-V6-R000C000.tif', bytes: 4 }],
+      }))
+      await writeFile(path.join(dir, 'sectors/AC-V6-R000C000.tif'), 'COG!')
+    }
+  }
   return {
     root,
     run(env = {}) {
@@ -188,4 +208,13 @@ test('switching from local to aggregated removes only generated raster copies', 
       4,
     )
   }
+})
+
+test('PZ keeps native pixels even when the statewide product is aggregate-only', async (t) => {
+  const f = await fixture(t)
+  const folder = 'data/pz/v1/2026/park/sectors/AC-V6-R000C000.tif'
+  f.run({ RISK_RASTER_MODE: 'aggregated' })
+  assert.equal(await readFile(path.join(f.root, 'frontend/public', folder), 'utf8'), 'COG!')
+  await writeFile(path.join(f.root, 'incendio/produtos/pz/v1/boundary.geojson'), '{}')
+  assert.throws(() => f.run({ RISK_RASTER_MODE: 'aggregated' }), /Produto PZ incompatível/)
 })

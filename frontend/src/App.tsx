@@ -3,6 +3,7 @@ import { ClimateSeries } from './components/Chart/ClimateSeries'
 import { ClimateDetails } from './components/ClimateDetails/ClimateDetails'
 import { ClimateMap } from './components/Map/ClimateMap'
 import { TimeSlider } from './components/Timeline/TimeSlider'
+import { Parque } from './components/Parque/Parque'
 import { RiskV6 } from './components/RiskV6/RiskV6'
 import { loadClimateProduct } from './data/climate'
 import type { ClimateProduct, ClimateVariable } from './types/climate'
@@ -18,7 +19,10 @@ export default function App() {
   const [riskYear, setRiskYear] = useState<2025 | 2026>(() =>
     new URLSearchParams(window.location.search).get('year') === '2025' ? 2025 : 2026
   )
-  const [section, setSection] = useState<'risk' | 'climate'>('risk')
+  const [section, setSection] = useState<'risk' | 'climate' | 'pz'>(() =>
+    new URLSearchParams(window.location.search).get('view') === 'pz' ? 'pz' : 'risk',
+  )
+  const [riskVisited, setRiskVisited] = useState(section === 'risk')
   const [climate, setClimate] = useState<ClimateProduct | null>(null)
   const [climateError, setClimateError] = useState<string | null>(null)
   const [climateAttempt, setClimateAttempt] = useState(0)
@@ -72,7 +76,7 @@ export default function App() {
           type="button"
           className={section === 'risk' ? 'active' : undefined}
           aria-pressed={section === 'risk'}
-          onClick={() => setSection('risk')}
+          onClick={() => { setRiskVisited(true); setSection('risk') }}
         >
           <span className="product-tab-title">Risco anual <span className="tab-year">{riskYear}</span></span>
           <span className="product-tab-description">
@@ -90,8 +94,18 @@ export default function App() {
             Dados históricos · calendário diário
           </span>
         </button>
+        <button
+          type="button"
+          className={section === 'pz' ? 'active' : undefined}
+          aria-pressed={section === 'pz'}
+          onClick={() => setSection('pz')}
+        >
+          <span className="product-tab-title">Parque Zoobotânico</span>
+          <span className="product-tab-description">Estudo local · 30 m e focos INPE</span>
+        </button>
       </nav>
-      <div hidden={section !== 'risk'}>
+      {section === 'pz' && <Parque />}
+      {riskVisited && <div hidden={section !== 'risk'}>
         <RiskV6
           year={riskYear}
           onYearChange={setRiskYear}
@@ -100,7 +114,7 @@ export default function App() {
           referenceOverlays={referenceOverlays}
           onReferenceOverlaysChange={setReferenceOverlays}
         />
-      </div>
+      </div>}
       {section === 'climate' && (
         <>
           <div className="map-controls climate-controls">

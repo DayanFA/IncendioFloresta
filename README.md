@@ -22,7 +22,7 @@ com **Random Forest e XGBoost**, cenário **F30C, sem clima**, e observações h
   inicialmente ocultas no risco; quando ativadas em 2026, há aviso temporal.
 - Os dois modelos são selecionáveis no mapa e comparados no painel da área.
   Random Forest permanece inicial. XGBoost tem correção de amostragem, sem calibração temporal.
-  Perigo, Alerta e INPE continuam fora do produto ativo.
+  Perigo e Alerta continuam fora do produto ativo. Os focos INPE são exibidos na aba do Parque Zoobotânico.
 
 O GeoTIFF de altitude recebido permanece local e fora da visualização. Seu uso
 foi adiado até conferir unidades, ausência de dados e correspondência espacial
@@ -42,9 +42,15 @@ npm run dev
 # ou: npm run build
 ```
 
-`predev`/`prebuild` sincronizam exclusivamente Risco v6 e Clima de 2025. `public`
+`predev`/`prebuild` sincronizam Risco v6, Clima de 2025 e o produto do Parque Zoobotânico. `public`
 e `dist` são cópias geradas e ignoradas. O modo raster padrão é `local`; os modos
 `remote` e `aggregated` continuam disponíveis por configuração explícita.
+
+## Parque Zoobotânico de Rio Branco
+
+A aba do estudo (`?view=pz`) abre no interior do parque com risco anual em
+resolução de aproximadamente 30 m e detecções do INPE. O entorno de 2 km
+pode ser incluído como contexto. Veja a [metodologia e atualização diária](incendio/pz/README.md).
 
 ## Reproduzir a preparação local
 

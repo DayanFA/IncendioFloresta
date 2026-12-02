@@ -668,7 +668,7 @@ body { background: var(--atlas-bg); }
     max-width:none;
     padding:4px;
     display:grid;
-    grid-template-columns:1fr 1fr;
+    grid-template-columns:repeat(3,minmax(0,1fr));
   }
   .product-tabs button { min-width:0; padding:9px 8px; }
   .product-tab-title { font-size:.78rem; }
@@ -854,4 +854,43 @@ body { background: var(--atlas-bg); }
 }
 @media (max-width: 680px) {
   .climate-controls { grid-template-columns: minmax(0, 1fr); }
+}
+
+.pz-section { display:grid; gap:14px; margin-bottom:24px; }
+.pz-heading h2 { margin:.25em 0; }
+.pz-heading p { margin:0 0 8px; }
+.pz-heading a, .pz-info a { color:#205c44; }
+.pz-controls { display:flex; flex-wrap:wrap; gap:8px; }
+.pz-controls fieldset {
+  flex:1 1 210px; min-width:0; display:grid; align-content:start; gap:7px;
+  padding:10px 12px; border:1px solid #dbe6df; border-radius:9px; background:#fff;
+}
+.pz-controls legend { font-size:.85rem; font-weight:700; }
+.pz-controls label, .pz-controls small { font-size:.82rem; }
+.pz-selects { display:flex; flex-wrap:wrap; gap:8px; }
+.pz-selects > label, .pz-selects > div { display:grid; gap:3px; }
+.pz-selects select, .pz-selects input { max-width:100%; font:inherit; padding:4px; }
+.pz-workspace { display:grid; grid-template-columns:minmax(0, 1fr) minmax(260px, 315px); gap:12px; }
+.pz-map-shell { height:clamp(420px, 65vh, 710px); }
+.pz-recenter, .pz-map-status {
+  position:absolute; left:12px; z-index:2; padding:7px 10px;
+  border:1px solid #dbe6df; border-radius:7px; background:white; color:#1b4a37;
+}
+.pz-recenter { top:12px; }
+.pz-map-status { bottom:20px; max-width:calc(100% - 25px); }
+.pz-info { display:grid; align-content:start; gap:10px; }
+.pz-info section { padding:12px; border:1px solid #dbe6df; border-radius:9px; background:#fff; }
+.pz-info h3, .pz-info p { margin:0 0 7px; }
+.pz-info p, .pz-info table, .pz-method { font-size:.85rem; }
+.pz-info table { width:100%; border-collapse:collapse; margin-top:12px; }
+.pz-info caption, .pz-info th { text-align:left; }
+.pz-info caption { margin-bottom:5px; font-weight:700; }
+.pz-info th, .pz-info td { padding:5px; border-bottom:1px solid #edf2ee; }
+.pz-info th span { display:inline-block; width:.7em; height:.7em; border-radius:2px; margin-right:5px; }
+.pz-pixel { padding:8px; border-left:3px solid #238677; background:#f1f6f3; }
+.pz-method { margin:0; color:#435b4d; }
+
+@media (max-width: 800px) {
+  .pz-workspace { grid-template-columns:1fr; }
+  .pz-map-shell { height:55vh; min-height:360px; }
 }

@@ -49,6 +49,11 @@ const products = [
     target: 'public/data/climate/v1/2025',
     label: 'clima histórico 2025',
   },
+  {
+    source: '../incendio/produtos/pz/v1',
+    target: 'public/data/pz/v1',
+    label: 'Parque Zoobotânico · 30 m e focos INPE',
+  },
 ]
 
 // Preflight all sources before touching generated copies.
@@ -119,8 +124,33 @@ for (const product of products.filter((item) =>
     )
   }
 }
+// Os quatro recortes locais de 30 m fazem parte da aba PZ em todos os modos estaduais.
+const pzRoot = path.resolve(frontendRoot, '../incendio/produtos/pz/v1')
+const pzBoundary = await readFile(path.join(pzRoot, 'boundary.geojson'))
+const pzManifest = JSON.parse(await readFile(path.join(pzRoot, 'manifest.json'), 'utf8'))
+const pzHotspots = JSON.parse(await readFile(path.join(pzRoot, 'hotspots.geojson'), 'utf8'))
+if (pzManifest.schema_version !== '1.0' || pzManifest.buffer_m !== 2000 ||
+    pzHotspots.schema_version !== '1.0' || pzHotspots.type !== 'FeatureCollection' ||
+    pzHotspots.boundary_sha256 !== createHash('sha256').update(pzBoundary).digest('hex')) {
+  throw new Error('Produto PZ incompatível. Revise o limite e gere novamente os produtos do parque.')
+}
+for (const year of [2025, 2026]) {
+  for (const scope of ['park', 'study']) {
+    const root = path.join(pzRoot, String(year), scope)
+    const index = JSON.parse(await readFile(path.join(root, 'index.json'), 'utf8'))
+    if (index.schema_version !== '6.0' || index.year !== year || !index.sectors?.length)
+      throw new Error(`Índice raster inválido em ${root}.`)
+    for (const sector of index.sectors) {
+      if (!/^AC-V6-R\d{3}C\d{3}$/.test(sector.id) || sector.url !== `sectors/${sector.id}.tif`)
+        throw new Error(`Setor PZ inválido em ${root}.`)
+      const file = await stat(path.join(root, sector.url))
+      if (!file.isFile() || file.size !== sector.bytes)
+        throw new Error(`Setor PZ incompleto: ${sector.url} em ${root}.`)
+    }
+  }
+}
 // Only generated copies: remove legacy years from public, never canonical products.
-for (const name of ['susceptibility', 'risk', 'climate']) {
+for (const name of ['susceptibility', 'risk', 'climate', 'pz']) {
   await rm(path.resolve(frontendRoot, 'public/data', name), {
     recursive: true,
     force: true,
