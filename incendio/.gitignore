@@ -1,0 +1,44 @@
+# Ambientes e caches Python
+.venv/
+venv/
+venv_tf/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+.python-version
+
+# Insumos cientificos locais e resultados intermediarios pesados
+*.tif
+!produtos/risco/v6/2025/sectors/*.tif
+!produtos/risco/v6/2026/sectors/*.tif
+*.tiff
+*.xlsx
+*.xls
+*.parquet
+*.joblib
+*.sqlite
+*.png
+CSVsF1Score/
+resultados/
+dados_locais/
+produtos/**/2025-previous/
+produtos/**/2025-staging/
+
+# Metadados de download do Windows
+*.Identifier
+*:Zone.Identifier
+
+# Sistema e IDEs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Rasters web recortados do Parque Zoobotânico.
+!produtos/pz/v1/*/*/sectors/*.tif

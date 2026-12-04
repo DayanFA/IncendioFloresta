@@ -1,0 +1,77 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Vite cache
+.vite/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+*.Identifier
+*:Zone.Identifier
+
+# Python (future backend)
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Produtos sincronizados a partir da copia canonica em incendio/produtos
+frontend/public/data/susceptibility/
+frontend/public/data/climate/
+frontend/public/data/risk/
+frontend/public/data/danger/v1/2015/
+
+# Tese recebida e produto experimental mantidos apenas localmente.
+/Silva_IsaacDayanBastosDa_D.pdf
+
+# Pacote científico recebido: insumos e artefatos permanecem locais.
+incednido/
+entrega_professor_v2/
+incendio/resultados/risco_professor_v2/
+
+# Entrega v4: insumos recebidos e checkpoints permanecem locais.
+entrega_professor_v4/
+entrega_professor_v6/
+incendio/resultados/risco_professor_v6/
+incendio/resultados/aggregation_stats_v6/
+incendio/produtos/risco/v6/.*-staging/
+incendio/resultados/risco_professor_v4/
+incendio/produtos/risco/v4/.2025-staging/
+incendio/produtos/risco/v4/.2026-staging/
+
+# Produtos históricos retirados do conteúdo versionado, preservados localmente.
+/incendio/produtos/risco/v4/
+/data/raw/inpe/
+/incendio/produtos/clima/v1/2015/
+/incendio/produtos/risco/v1/
+/incendio/produtos/risco/v2/
+/incendio/produtos/suscetibilidade/
+
+# Parque Zoobotânico: insumos auxiliares e cópias geradas.
+/Limites_PZ/*
+!/Limites_PZ/Limites.shp
+!/Limites_PZ/Limites.shx
+!/Limites_PZ/Limites.dbf
+!/Limites_PZ/Limites.prj
+/frontend/public/data/pz/
+/incendio/resultados/pz/
